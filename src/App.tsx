@@ -14,6 +14,7 @@ import AcceptInvite from "./pages/AcceptInvite";
 import AuthListener from "./hooks/AuthListener";
 import Settings from "./pages/freelancer/Settings ";
 import ClientProject from "./pages/client/ClientProject";
+import ClientProjectDetails from "./pages/client/ClientProjectDetails";
 
 interface Props {
   children: React.ReactNode
@@ -120,6 +121,7 @@ function App() {
         <Route path="/settings" element={<FreelancerRoute><Settings /></FreelancerRoute>} />
 
         <Route path="/client/projects" element={<ClientRoute><ClientProject /></ClientRoute>} />
+        <Route path="/client/projects/:id" element={<ClientRoute><ClientProjectDetails /></ClientRoute>} />
 
         <Route path="*" element={<Navigate to="/" replace />} />
 

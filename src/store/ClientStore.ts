@@ -20,11 +20,12 @@ export interface ClientProject {
     name: string;
     status: string;
     created_at: string;
-    milestones: {
+    freelancer: {
         id: string;
-        title: string;
-        is_completed: boolean;
-    } []
+        full_name: string
+        business_name: string
+        email: string
+    }
 }
 
 export interface Deliverable {
@@ -46,7 +47,7 @@ interface ClientStore {
     fetchClients: () => Promise<void>
     inviteClient : (data: ClientFormData) => Promise<void>
     resendInvite: (clientId: string) => Promise<void>
-    fetchClientProject: () => Promise<void>
+    fetchClientProjects: () => Promise<void>
     setFormData: (data: Partial<ClientFormData>) => void;
 
 }
@@ -119,13 +120,13 @@ export const useClientStore = create<ClientStore>((set, get) => ({
         }
     },
 
-    fetchClientProject: async () => {
+    fetchClientProjects: async () => {
         set({ isLoading: true, error: null });
     
         const session = useAuthStore.getState().session;
-        const userId = session?.user.id;
+        const clientId = session?.user.id;
     
-        if (!userId) {
+        if (!clientId) {
             set({
                 isLoading: false,
                 error: "User not authenticated",
@@ -135,19 +136,20 @@ export const useClientStore = create<ClientStore>((set, get) => ({
     
         try {
             const { data, error } = await supabase
-                .from("projects")
-                .select(`
+            .from("projects")
+            .select(`
+                id,
+                name,
+                status,
+                created_at,
+                freelancer:users (
                     id,
-                    name,
-                    status,
-                    created_at,
-                    milestones (
-                        id,
-                        title,
-                        is_completed
-                    )
-                `)
-                .eq("client_id", userId)
+                    full_name,
+                    business_name,
+                    email
+                )
+            `)
+            .order("created_at", { ascending: false })
     
             if (error) {
                 console.error("Error fetching client projects:", error.message);
