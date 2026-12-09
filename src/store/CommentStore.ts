@@ -16,6 +16,7 @@ export interface CommentType {
 interface CommentStore {
     comments: CommentType[]
     commentLoading: boolean
+    sendingComment: boolean
     commentError: string | null
     fetchComments: (project_id: string) => Promise<void>
     sendComment: (project_id: string, message: string) => Promise<void>
@@ -28,6 +29,7 @@ let commentChannel: ReturnType<typeof supabase.channel> | null = null
 export const useCommentStore = create<CommentStore>((set) => ({
     comments: [],
     commentLoading: false,
+    sendingComment: false,
     commentError: null,
 
     fetchComments: async (project_id) => {
@@ -58,7 +60,7 @@ export const useCommentStore = create<CommentStore>((set) => ({
     },
 
     sendComment: async (project_id, message) => {
-        set({ commentLoading: true, commentError: null })
+        set({ sendingComment: true, commentError: null })
 
         const session = useAuthStore.getState().session
         const userId = session?.user.id
@@ -96,7 +98,7 @@ export const useCommentStore = create<CommentStore>((set) => ({
             set({ commentError: err.message })
             toast.error(err.message)
         } finally {
-            set({ commentLoading: false })
+            set({ sendingComment: false })
         }
     },
 

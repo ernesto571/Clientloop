@@ -1,4 +1,3 @@
-
 import { useNavigate, useParams } from "react-router-dom"
 import Sidebar from "../../components/freelancer/Sidebar"
 import Topbar from "../../components/freelancer/Topbar"
@@ -10,6 +9,7 @@ import UpdateMilestoneModal from "../../components/freelancer/UpdateMilestoneMod
 import UploadDeliiverableModal from "../../components/freelancer/UploadDeliiverableModal";
 import { useCommentStore } from "../../store/CommentStore";
 import { useAuthStore } from "../../store/AuthStore";
+import CommentsLoading from "../../components/CommentLoading";
 
 
 export interface Project {
@@ -49,7 +49,7 @@ const ProjectDetails = () => {
     const [ modal, setModal] = useState("")
     const [ milestone, setMilestone ] = useState<Milestone> ()
     const [message, setMessage] = useState("")
-    const bottomRef = useRef<HTMLDivElement>(null)
+    const listRef = useRef<HTMLDivElement>(null)
 
     const completedMilestones = milestones.filter((m) => m.is_completed).length;
     const milestoneProgress = milestones.length > 0 ? Math.round((completedMilestones / milestones.length) * 100) : 0;
@@ -114,8 +114,10 @@ const ProjectDetails = () => {
 
     }, [projects, id])
 
+    // scroll only inside the comment box, never the whole page
     useEffect(() => {
-        bottomRef.current?.scrollIntoView({ behavior: "smooth" })
+        const box = listRef.current
+        if (box) box.scrollTo({ top: box.scrollHeight, behavior: "smooth" })
     }, [comments])
 
     const currentIndex = stages.findIndex((stage) => stage.label === status)
@@ -285,13 +287,6 @@ const ProjectDetails = () => {
                                                         <button disabled={deliverableLoading} onClick={() => deleteDeliverable(d.id, d.file_path, project!.id) } type="button" className="h-8 w-8 shrink-0 grid place-items-center rounded-lg text-neutral-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 disabled:opacity-50 transition" title="Delete milestone" aria-label="Delete milestone First set" ><Trash2 className="w-4 h-4" /> </button>
                                                         </div>
                                                         
-                                                        
-                                                        {/* <button disabled={deliverableLoading}
-                                                                onClick={() => downloadDeliverable(d.file_path, d.file_name)}
-                                                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-[#00ed64] mt-2 disabled:opacity-50 ">
-                                                                <Download className="w-3.5 h-3.5" />
-                                                                Download File
-                                                            </button> */}
                                                     </div>
                                                 </div>
                                             )) }
@@ -304,7 +299,9 @@ const ProjectDetails = () => {
                             <div className="lg:col-span-5 space-y-4" >
                                 <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900 shadow-sm p-5" >
                                     <h3 className="font-bold mb-3">Comments</h3>
-                                    { comments.length === 0 && (
+                                    { commentLoading && <CommentsLoading /> }
+
+                                    { !commentLoading && comments.length === 0 && (
                                         <div className="flex flex-col items-center justify-center h-full min-h-[220px] text-center px-5">
                                             <div className="h-12 w-12 rounded-full bg-neutral-100 dark:bg-white/5 flex items-center justify-center mb-4">
                                                 <MessageCircle className="w-6 h-6 text-neutral-400" />
@@ -321,8 +318,8 @@ const ProjectDetails = () => {
                                         </div>
                                     ) } 
 
-                                   { comments.length > 0 && (
-                                    <div className="h-100 overflow-y-auto overscroll-contain pr-2 scrollbar-thin">
+                                   { !commentLoading && comments.length > 0 && (
+                                    <div ref={listRef} className="h-100 overflow-y-auto overscroll-contain pr-2 scrollbar-thin">
                                         {comments.map((c) => (
                                             <div
                                                 key={c.id}
@@ -337,8 +334,6 @@ const ProjectDetails = () => {
                                                 </p>
                                             </div>
                                         ))}
-
-                                        <div ref={bottomRef} />
                                     </div>
                                    ) } 
                                     <div className="flex gap-2 mt-2">

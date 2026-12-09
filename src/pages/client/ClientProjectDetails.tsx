@@ -30,7 +30,7 @@ const ClientProjectDetails = () => {
     const { id } = useParams()
     const { fetchClientProjects, clientProjects } = useClientStore()
     const { milestones, deliverables, fetchMilestones, fetchDeliverables } = useProjectStore()
-    const { comments, commentLoading, sendComment, fetchComments, subscribeToComments, unsubscribeFromComments } = useCommentStore()
+    const { comments, commentLoading, sendingComment, sendComment, fetchComments, subscribeToComments, unsubscribeFromComments } = useCommentStore()
     const session = useAuthStore.getState().session
     const userId = session?.user.id
     const [message, setMessage] = useState("")
@@ -213,7 +213,7 @@ const ClientProjectDetails = () => {
                                         <div className="h-96 overflow-y-auto overscroll-contain px-5 py-4 space-y-3 bg-neutral-50/60 dark:bg-white/[0.02]" ><div className="h-full grid place-items-center text-center"><div><span className="mx-auto h-10 w-10 rounded-xl bg-neutral-100 dark:bg-white/5 grid place-items-center text-neutral-500 dark:text-neutral-400"><MessagesSquare className="w-5 h-5" /> </span><p className="text-sm font-semibold mt-2">No comments yet</p><p className="text-xs text-neutral-500 dark:text-neutral-400">Ask a question or leave a note.</p></div></div></div>
                                     ) }
 
-                                    { !commentLoading && comments.length > 0 && (
+                                    { comments.length > 0 && (
                                         <div ref={listRef} className="h-96 overflow-y-auto overscroll-contain px-5 py-4 space-y-3 bg-neutral-50/60 dark:bg-white/[0.02]">
                                             {comments.map((c) => (
                                                 <div

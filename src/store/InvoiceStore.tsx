@@ -37,12 +37,39 @@ export interface Invoice {
     }
 }
 
+export interface ClientInvoice {
+    id: string;
+    freelancer_id: string;
+    invoice_number: string;
+    status: string;
+    total: number;
+    created_at: string;
+    items: {
+        id: string;
+        description: string;
+        unit_price: number;
+    }[] ;
+    freelancer: {
+        id: string;
+        full_name: string;
+        email: string;
+        business_name: string;
+    };
+    project: {
+        id: string;
+        name:string;
+    }
+}
+
 interface InvoiceStore {
     invoiceFormData: InvoiceFormData
     invoiceLoading: boolean
     error: string | null
     invoices: Invoice[]
+    clientInvoices: ClientInvoice[]
+    paidNoticeIds: string[]
     fetchInvoices: () => Promise<void>
+    fetchClientInvoices: () => Promise<void>
     saveAsDraft: (data:InvoiceFormData, project_id: string, total: number, clientId:string ) => Promise<void>
     createAndSend: (data:InvoiceFormData, project_id: string, total: number, clientId:string ) => Promise<void>
     updateInvoiceStatus: (status: string, id: string ) => Promise<void>
@@ -51,6 +78,7 @@ interface InvoiceStore {
     addLineItem: () => void;
     updateLineItem: (id: string, field: "description" | "price", value: string) => void;
     removeLineItem: (id: string) => void;
+    ivePaid: (invoice_id: string) => Promise<void>;
     resetInvoiceForm: () => void;
 }
 
@@ -70,6 +98,8 @@ export const useInvoiceStore = create<InvoiceStore>((set, get) => ({
     invoiceLoading:false,
     error: null,
     invoices: [],
+    clientInvoices: [],
+    paidNoticeIds: [],
 
     fetchInvoices:async() => {
         set({ invoiceLoading: true, error: null })
@@ -116,6 +146,55 @@ export const useInvoiceStore = create<InvoiceStore>((set, get) => ({
             
         } catch (err: any) {
             console.error("fetchInvoices failed:", err.message);
+            set({ error: err.message });
+        } finally {
+            set({ invoiceLoading: false });
+        }
+    },
+
+    fetchClientInvoices:async() => {
+        set({ invoiceLoading: true, error: null })
+
+        try {
+            const { data, error } = await supabase
+                .from("invoices")
+                .select(`
+                    id,
+                    freelancer_id,
+                    invoice_number,
+                    status,
+                    total,
+                    created_at,
+                    items:invoice_items (
+                        id,
+                        description,
+                        unit_price
+                    ),
+                    freelancer:users (
+                        id,
+                        full_name,
+                        email,
+                        business_name
+                    ),
+                    project:projects (
+                        id,
+                        name
+                    )
+                `)
+                .order("created_at", { ascending: false });
+    
+            if (error) {
+                console.error("Error fetching client invoices:", error.message);
+                set({ error: error.message });
+                return;
+            }
+            console.log("Client invoices fetched", data)
+    
+            // @ts-ignore
+            set({ clientInvoices: data ?? [] });
+            
+        } catch (err: any) {
+            console.error("fetchClientInvoices failed:", err.message);
             set({ error: err.message });
         } finally {
             set({ invoiceLoading: false });
@@ -260,6 +339,29 @@ export const useInvoiceStore = create<InvoiceStore>((set, get) => ({
             toast.error(err.message)
         } finally {
             set({ invoiceLoading: false })
+        }
+    },
+
+    ivePaid: async(id) => {
+        set({ invoiceLoading: true, error: null })
+        try {
+            
+            const { error } = await supabase.rpc("notify_payment", { p_invoice_id: id })
+    
+            if (error) {
+                console.error("Failed to ive paid:", error.message)
+                set({ error: error.message })
+                toast.error(error.message)
+                return
+            }
+    
+        } catch (err: any) {
+            console.error("ivePaid failed:", err.message)
+            set({ error: err.message })
+            toast.error(err.message)
+        } finally {
+            set({ invoiceLoading: false })
+            set((s) => ({ paidNoticeIds: [...s.paidNoticeIds, id] }))
         }
     },
     

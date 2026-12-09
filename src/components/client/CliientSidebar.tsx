@@ -4,7 +4,7 @@ import { useAuthStore } from "../../store/AuthStore"
 
 const sideLinks = [
     { label:"Projects", to:"/client/projects", icon: FolderKanban, end: true },
-    { label:"Invoices", to:"/clent/invoices", icon: Receipt },
+    { label:"Invoices", to:"/client/invoices", icon: Receipt },
     { label:"Notifications", to:"/client/notifications", icon: Bell },
 
 ]
