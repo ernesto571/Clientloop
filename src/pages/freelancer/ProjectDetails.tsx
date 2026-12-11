@@ -3,7 +3,7 @@ import Sidebar from "../../components/freelancer/Sidebar"
 import Topbar from "../../components/freelancer/Topbar"
 import { useProjectStore } from "../../store/ProjectStore"
 import { useEffect, useRef, useState } from "react";
-import { Check, FileText, ListTodo, MessageCircle, Milestone, Pencil, Plus, Send, Trash2, Upload } from "lucide-react";
+import { Check, FileText, ListTodo, MessageCircle, MessageSquare, Pencil, Plus, Send, Trash2, Upload } from "lucide-react";
 import toast from "react-hot-toast";
 import UpdateMilestoneModal from "../../components/freelancer/UpdateMilestoneModal";
 import UploadDeliiverableModal from "../../components/freelancer/UploadDeliiverableModal";
@@ -45,7 +45,6 @@ const ProjectDetails = () => {
 
     const [project, setProject] = useState<Project | null>(null)
     const [status, setStatus] = useState<ProjectStatus>("Draft")
-    const [ milestoneStatus, setMilestoneStatus ] = useState<boolean>()
     const [ modal, setModal] = useState("")
     const [ milestone, setMilestone ] = useState<Milestone> ()
     const [message, setMessage] = useState("")
@@ -101,14 +100,16 @@ const ProjectDetails = () => {
         const found = projects.find((p) => p.id === id) ?? null
         setProject(found)
 
-        if (found && ["Draft", "In Progress", "In Review", "Completed"].includes(found.status)) {
+        if (!found) return
+
+        if (["Draft", "In Progress", "In Review", "Completed"].includes(found.status)) {
             setStatus(found.status as ProjectStatus)
         }
 
-        fetchMilestones(found!.id)
-        fetchDeliverables(found!.id)
-        fetchComments(found!.id)
-        subscribeToComments(found!.id)
+        fetchMilestones(found.id)
+        fetchDeliverables(found.id)
+        fetchComments(found.id)
+        subscribeToComments(found.id)
 
         return () => unsubscribeFromComments()
 
@@ -224,8 +225,13 @@ const ProjectDetails = () => {
                                         <div className="divide-y divide-neutral-200 dark:divide-white/10" >
                                             { milestones.map((m) => (
                                                 <div key={m.id} className="flex items-center gap-3 py-2.5" >
-                                                    <label className="flex min-w-0 flex-1 items-center gap-3 cursor-pointer" onClick={() => { setMilestoneStatus(m.is_completed); updateMilestoneStatus(m.id, project!.id, !milestoneStatus) } } >
-                                                        <input type="checkbox" className="peer sr-only"  />
+                                                    <label className="flex min-w-0 flex-1 items-center gap-3 cursor-pointer" >
+                                                        <input
+                                                            type="checkbox"
+                                                            className="peer sr-only"
+                                                            checked={m.is_completed}
+                                                            onChange={() => updateMilestoneStatus(m.id, project!.id, !m.is_completed)}
+                                                        />
                                                         <span className={`h-5 w-5 shrink-0 rounded-full border-2 border-neutral-300 dark:border-white/20 grid place-items-center text-transparent  ${ m.is_completed === true ? "bg-emerald-600 dark:bg-[#00ed64] border-transparent text-white dark:text-[#001e2b]" : "" }`}>
                                                             <Check className={`${m.is_completed === true ? "flex" : "hidden"} w-3 h-3`} />
                                                         </span>
@@ -281,13 +287,22 @@ const ProjectDetails = () => {
                                                             <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-0.5 whitespace-pre-wrap">{d.description} </p>
                                                             
                                                         </div>
-                                                        <div className="flex flex-col gap-2" >
-                                                        <span className={`rounded-md px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${ d.status === "Pending" ? "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300" : "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300" }`}>{d.status} </span>
+                                                        <div className="flex flex-col gap-2 items-end" >
+                                                        <span className={`rounded-md px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${ d.status === "Pending" ? "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300" : d.status === "Approved" ? " bg-neutral-100 dark:bg-white/5 text-neutral-500 dark:text-neutral-400" : "bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300" }`}>{d.status} </span>
 
                                                         <button disabled={deliverableLoading} onClick={() => deleteDeliverable(d.id, d.file_path, project!.id) } type="button" className="h-8 w-8 shrink-0 grid place-items-center rounded-lg text-neutral-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 disabled:opacity-50 transition" title="Delete milestone" aria-label="Delete milestone First set" ><Trash2 className="w-4 h-4" /> </button>
                                                         </div>
                                                         
                                                     </div>
+                                                    { d.status === "Changes Requested" && (
+                                                        <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-500/20 dark:bg-amber-500/10">
+                                                            <p className="flex items-center gap-1.5 text-xs font-bold text-amber-800 dark:text-amber-300">
+                                                                <MessageSquare className="size-3.5" />
+                                                                Client Feedback
+                                                            </p>
+                                                            <p className="mt-1 text-sm">{d.client_feedback}</p>
+                                                        </div>
+                                                    ) }
                                                 </div>
                                             )) }
                                         </div>
@@ -319,7 +334,7 @@ const ProjectDetails = () => {
                                     ) } 
 
                                    { !commentLoading && comments.length > 0 && (
-                                    <div ref={listRef} className="h-100 overflow-y-auto overscroll-contain pr-2 scrollbar-thin">
+                                    <div ref={listRef} className="max-h-96 overflow-y-auto overscroll-contain pr-2">
                                         {comments.map((c) => (
                                             <div
                                                 key={c.id}

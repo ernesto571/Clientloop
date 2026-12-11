@@ -46,6 +46,10 @@ export interface DeliverableFormData {
     file: File | null
 }
 
+export interface FeedbackFormData {
+    feedback: string
+}
+
 interface ProjectStore {
     isLoading: boolean
     milestoneLoading: boolean
@@ -54,6 +58,7 @@ interface ProjectStore {
     formData: FormData;
     milestoneFormData: MilestoneFormData;
     deliverableFormData: DeliverableFormData
+    feedbackFormData: FeedbackFormData
     projects: Projects[]
     milestones: Milestone[]
     deliverables: Deliverable[]
@@ -66,12 +71,15 @@ interface ProjectStore {
     updateProjectStatus : (status: string , id: string | undefined) => Promise<void>
     updateMilestoneStatus: ( milestoone_id: string, project_id: string, status: boolean ) => Promise<void>
     uploadDeliverable: ( data: DeliverableFormData, project_id: string ) => Promise<void>
+    updateDeliverableStatus: ( deliverable_id: string, project_id: string, status: string ) => Promise<void>
     downloadDeliverable: ( file_path: string, file_name: string ) => Promise<void>
     deleteDeliverable: (id: string, file_path: string, project_id: string) => Promise<void>;
+    requestChanges : (data: FeedbackFormData, deliverable_id: string, project_id: string)=> Promise<void>
     setFormData: (data: Partial<FormData>) => void;
     fetchDeliverables: (id: string) => Promise<void>;
     setMilestoneFormData: (data: Partial<MilestoneFormData>) => void;
     setDeliverableFormData: (data: Partial<DeliverableFormData>) => void;
+    setFeedbackormData: (data: Partial<FeedbackFormData>) => void;
 }
 
 const initialFormData: FormData = {
@@ -89,6 +97,10 @@ const initialDeliverableFormData: DeliverableFormData = {
     file: null
 }
 
+const initialFeedbackFormData: FeedbackFormData = {
+    feedback:""
+}
+
 export const useProjectStore = create<ProjectStore>((set, get) => ({
     isLoading: false,
     milestoneLoading: false,
@@ -96,6 +108,7 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
     formData: initialFormData,
     milestoneFormData: initialMilestoneFormData,
     deliverableFormData: initialDeliverableFormData,
+    feedbackFormData: initialFeedbackFormData,
     error: null,
     projects: [],
     milestones: [],
@@ -396,6 +409,28 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
         }
     },
 
+    updateDeliverableStatus: async (deliverable_id, project_id, status) => {
+        set({ deliverableLoading: true, error: null })
+
+        try {
+            const {data,error} = await supabase.from("deliverables").update({
+                status : status,
+            }).eq("id", deliverable_id).select()
+            if (error) {
+                console.error("Failed to update deliverable status", error.message)
+                set({error:error.message})
+                toast(error.message)
+                return
+            }
+            console.log(data)
+            await get().fetchDeliverables(project_id) 
+        } catch (err: any) {
+            console.error("🔴 updateDeliverableStatus : failed", err.message)
+        } finally {
+            set({ deliverableLoading: false });
+        }
+    },
+
     downloadDeliverable: async (file_path, file_name) => {
         set({ deliverableLoading: true, error: null })
 
@@ -474,10 +509,33 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
         }
     },
 
+    requestChanges: async( data, id, project_id ) => {
+        set({ deliverableLoading: true, error: null })
+
+        try {
+            const {error} = await supabase.from("deliverables").update({
+                client_feedback : data.feedback,
+                status: "Changes Requested"
+            }).eq("id", id)
+            if (error) {
+                console.error("Failed to request changes", error.message)
+                set({error:error.message})
+                return
+            }
+            await get().fetchDeliverables(project_id) 
+        } catch (err: any) {
+            console.error("🔴 requestChanges : failed", err.message)
+        } finally {
+            set({ deliverableLoading: false, feedbackFormData: initialFeedbackFormData });
+        }
+    },
+
     setFormData: (data) => set((s) => ({ formData: { ...s.formData, ...data } })),
 
     setMilestoneFormData: (data) => set((s) => ({ milestoneFormData: { ...s.milestoneFormData, ...data } })),
 
-    setDeliverableFormData: (data) => set((s) => ({ deliverableFormData: { ...s.deliverableFormData, ...data } }))
+    setDeliverableFormData: (data) => set((s) => ({ deliverableFormData: { ...s.deliverableFormData, ...data } })),
+
+    setFeedbackormData: (data) => set((s) => ({ feedbackFormData: { ...s.feedbackFormData, ...data } }))
 
 }))

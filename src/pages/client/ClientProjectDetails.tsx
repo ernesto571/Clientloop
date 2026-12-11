@@ -4,10 +4,11 @@ import ClientSidebar from "../../components/client/CliientSidebar"
 import { useProjectStore } from "../../store/ProjectStore"
 import { useEffect, useRef, useState } from "react";
 import { useClientStore } from "../../store/ClientStore";
-import { FileUp, Check, Flag, MessagesSquare, Send } from "lucide-react";
+import { FileUp, Check, Flag, MessagesSquare, Send, FileSearch, FileText, Files, MessageSquare, Download } from "lucide-react";
 import { useCommentStore } from "../../store/CommentStore";
 import { useAuthStore } from "../../store/AuthStore";
 import CommentsLoading from "../../components/CommentLoading";
+import RequestChangesModal from "../../components/client/RequestChangesModal";
 
 
 export interface Project {
@@ -24,17 +25,22 @@ export interface Project {
 }
 const RADIUS = 34
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
-const STAGES = ["Draft", "In Progress", "In Review", "Completed"]
+const STAGES = ["Draft", "In Progress", "In Review", "Completed"
+]
 const ClientProjectDetails = () => {
+
+    const [modal, setModal] = useState("")
+    const [deliverableId, setDeliverableId] = useState("")
     const navigate = useNavigate()
     const { id } = useParams()
     const { fetchClientProjects, clientProjects } = useClientStore()
-    const { milestones, deliverables, fetchMilestones, fetchDeliverables } = useProjectStore()
-    const { comments, commentLoading, sendingComment, sendComment, fetchComments, subscribeToComments, unsubscribeFromComments } = useCommentStore()
+    const { milestones, deliverables, deliverableLoading, fetchMilestones, fetchDeliverables, downloadDeliverable, updateDeliverableStatus } = useProjectStore()
+    const { comments, commentLoading, sendComment, fetchComments, subscribeToComments, unsubscribeFromComments } = useCommentStore()
     const session = useAuthStore.getState().session
     const userId = session?.user.id
     const [message, setMessage] = useState("")
     const listRef = useRef<HTMLDivElement>(null)
+    const pendingDeliverables = deliverables.filter((d) => d.status === "Pending").length
 
     const [project, setProject] = useState<Project>()
     const completedMilestones = milestones.filter((m) => m.is_completed).length;
@@ -139,7 +145,7 @@ const ClientProjectDetails = () => {
 
                         <div className="grid lg:grid-cols-12 gap-4 items-start" >
                             <div className="lg:col-span-7 space-y-4 min-w-0" >
-                                {deliverables.length === 0 && (
+                                { !deliverableLoading && deliverables.length === 0 && (
                                     <div className="rounded-xl border border-dashed border-neutral-300 dark:border-white/15 p-6 text-center">
                                         <span className="mx-auto h-10 w-10 rounded-xl bg-neutral-100 dark:bg-white/5 grid place-items-center text-neutral-500 dark:text-neutral-400">
                                             <FileUp className="h-5 w-5" />
@@ -150,6 +156,54 @@ const ClientProjectDetails = () => {
                                         </p>
                                     </div>
                                 )}
+
+                                { deliverables.length > 0 && (
+                                    <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900 shadow-sm p-5" >
+                                        <div className="flex items-center justify-between gap-3 mb-4">
+                                            <h3 className="font-bold flex items-center gap-2" ><Files className="h-4 w-4" /> Deliverables</h3>
+                                            { pendingDeliverables > 0 && (
+                                                <span className="rounded-full px-2 py-0.5 text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">1 to review</span>
+                                            ) }
+                                            
+                                        </div>
+                                        <div className="gap-3" >
+                                            { deliverables.map((d) => (
+                                                <div className="space-y-3"  key={d.id}>
+                                                    <div className={`${d.status === "Pending"? "rounded-xl border border-amber-200 dark:border-amber-500/25 bg-amber-50/60 dark:bg-amber-500/[0.06] p-4" : "py-3.5 border-b last:border-0 border-neutral-200 dark:border-white/10"}`} >
+                                                        <div className="flex items-start gap-3" >
+                                                            <span className={`h-7 w-7 shrink-0 rounded-lg grid place-items-center ${d.status === "Pending" ? "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300" : " bg-neutral-100 dark:bg-white/5 text-neutral-500 dark:text-neutral-400" } `} >
+                                                                { d.status === "Pending" ? <FileSearch className="w-5 h-5" />  : <FileText className="w-5 h-5" /> }
+                                                            </span>
+                                                            <div className="min-w-0 flex-1" >
+                                                                <div className="flex flex-wrap items-center gap-2" >
+                                                                    <p className="font-semibold text-sm">{d.title} </p>
+                                                                        
+                                                                    <span className={`rounded-md px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${d.status === "Pending" ? "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300" : d.status === "Approved" ? " bg-neutral-100 dark:bg-white/5 text-neutral-500 dark:text-neutral-400" : "bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300"} `} >{d.status} </span>
+                                                                </div>
+                                                                <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-0.5 truncate">{d.description} </p>
+                                                                { d.status !== "Pending" && (
+                                                                    <p className="mt-2 text-xs text-neutral-500 dark:text-neutral-400"><span className="font-semibold text-neutral-900 dark:text-neutral-100">Your feedback: </span>{d.client_feedback} </p>
+                                                                ) }
+                                                            </div>
+                                                            <button onClick={() => downloadDeliverable(d.file_path, d.file_name)} className="h-9 w-9 shrink-0 grid place-items-center rounded-lg text-neutral-500 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-white/10"><Download className="w-4 h-4" /> </button>
+                                                            
+                                                        </div>
+                                                        
+                                                        { d.status === "Pending" && (
+                                                            <div className="flex flex-wrap gap-2 mt-2 sm:pl-[52px]" >
+                                                                <button className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 text-white dark:bg-[#00ed64] dark:text-[#001e2b] px-3.5 py-2 text-sm font-semibold shadow-sm hover:bg-emerald-500 transition disabled:opacity-50" onClick={() => updateDeliverableStatus(d.id, project!.id, "Approved")} disabled={deliverableLoading} ><Check className="w-4 h-4" /> Approve </button>
+                                                                <button className="inline-flex items-center justify-center gap-2 rounded-lg border border-neutral-200 dark:border-white/10 px-3.5 py-2 text-sm font-semibold hover:bg-neutral-50 dark:hover:bg-white/5 transition" onClick={() => {setModal("feedback") ; setDeliverableId(d.id)}}>
+                                                                    <MessageSquare className="w-4 h-4" /> Request Changes
+                                                                </button>
+                                                            </div>
+                                                        ) }
+                                                        
+                                                    </div>
+                                                </div>
+                                            )) }
+                                        </div>
+                                    </div>
+                                ) }
 
                                 <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900 shadow-sm p-5">
                                     <div className="flex items-center justify-between gap-3 mb-4">
@@ -196,7 +250,8 @@ const ClientProjectDetails = () => {
                                     )}
                                 </div>
                             </div>
-
+                            
+                            {/* comment tab */}
                             <div className="lg:col-span-5 lg:sticky lg:top-20" >
                                 <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900 shadow-sm !p-0 overflow-hidden flex flex-col" >
                                     <div className="flex items-center gap-3 px-5 py-4 border-b border-neutral-200 dark:border-white/10">
@@ -210,17 +265,25 @@ const ClientProjectDetails = () => {
                                     { commentLoading && <CommentsLoading /> }
 
                                     { !commentLoading && comments.length === 0 && (
-                                        <div className="h-96 overflow-y-auto overscroll-contain px-5 py-4 space-y-3 bg-neutral-50/60 dark:bg-white/[0.02]" ><div className="h-full grid place-items-center text-center"><div><span className="mx-auto h-10 w-10 rounded-xl bg-neutral-100 dark:bg-white/5 grid place-items-center text-neutral-500 dark:text-neutral-400"><MessagesSquare className="w-5 h-5" /> </span><p className="text-sm font-semibold mt-2">No comments yet</p><p className="text-xs text-neutral-500 dark:text-neutral-400">Ask a question or leave a note.</p></div></div></div>
+                                        <div className="grid place-items-center bg-neutral-50/60 px-5 py-10 text-center dark:bg-white/[0.02]">
+                                            <div>
+                                                <span className="mx-auto grid h-10 w-10 place-items-center rounded-xl bg-neutral-100 text-neutral-500 dark:bg-white/5 dark:text-neutral-400">
+                                                    <MessagesSquare className="h-5 w-5" />
+                                                </span>
+                                                <p className="mt-2 text-sm font-semibold">No comments yet</p>
+                                                <p className="text-xs text-neutral-500 dark:text-neutral-400">Ask a question or leave a note.</p>
+                                            </div>
+                                        </div>
                                     ) }
 
-                                    { comments.length > 0 && (
-                                        <div ref={listRef} className="h-96 overflow-y-auto overscroll-contain px-5 py-4 space-y-3 bg-neutral-50/60 dark:bg-white/[0.02]">
+                                    { !commentLoading && comments.length > 0 && (
+                                        <div ref={listRef} className="max-h-96 space-y-3 overflow-y-auto overscroll-contain bg-neutral-50/60 px-5 py-4 dark:bg-white/[0.02]">
                                             {comments.map((c) => (
                                                 <div
                                                     key={c.id}
-                                                    className={`flex flex-col mb-3 ${c.user_id === userId ? "items-end" : "items-start"}`}
+                                                    className={`flex flex-col ${c.user_id === userId ? "items-end" : "items-start"}`}
                                                 >
-                                                    <span className="text-xs text-neutral-500 dark:text-neutral-400 mb-1">
+                                                    <span className="mb-1 text-xs text-neutral-500 dark:text-neutral-400">
                                                         {c.user_id === userId ? "You" : "Freelancer"}
                                                     </span>
 
@@ -229,11 +292,11 @@ const ClientProjectDetails = () => {
                                                     </p>
                                                 </div>
                                             ))}
-
                                         </div>
-                                    ) } 
+                                    ) }
+
                                     <div className="flex gap-2 p-3 border-t border-neutral-200 dark:border-white/10">
-                                        <input className="w-full rounded-lg border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-950 px-3 py-2 text-sm" placeholder="Write a comment…" aria-label="Write a comment"  onChange={(e) => setMessage(e.target.value)}
+                                        <input className="w-full rounded-lg border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-950 px-3 py-2 text-sm" placeholder="Write a comment…" aria-label="Write a comment" onChange={(e) => setMessage(e.target.value)}
                                         onKeyDown={(e) => e.key === "Enter" && handleSendComment()} value={message}/>
                                         <button className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 text-white dark:bg-[#00ed64] dark:text-[#001e2b] py-2 text-sm font-semibold shadow-sm hover:bg-emerald-500 transition !px-3 disabled:opacity-50" aria-label="Send comment" onClick={handleSendComment}
                                         disabled={!message.trim()}><Send className="w-4 h-4" /> </button>
@@ -244,6 +307,13 @@ const ClientProjectDetails = () => {
                     </main>
                 </div>
             </div>
+            { modal === "feedback" && (
+                <RequestChangesModal 
+                    onClose={() => setModal("")}
+                    deliverable_id={deliverableId}
+                    project_id={project!.id}
+                />
+            ) }
 
         </main>
     )
