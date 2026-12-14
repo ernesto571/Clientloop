@@ -10,7 +10,8 @@ const Projects = () => {
 
     const navigate = useNavigate()
     const [ modal, setModal] = useState("")
-    const { projects, milestones, deliverables, isLoading,  fetchProjects, fetchMilestones, fetchDeliverables } = useProjectStore()
+    const [ pageLoading, setPageLoading ] = useState(true)
+    const { projects, milestones, deliverables, fetchProjects, fetchMilestones, fetchDeliverables } = useProjectStore()
 
     const completedMilestones = milestones.filter((m) => m.is_completed).length;
     const milestoneProgress = milestones.length > 0 ? Math.round((completedMilestones / milestones.length) * 100) : 0;
@@ -39,7 +40,12 @@ const Projects = () => {
 
     useEffect(() => {
         const loadProjects = async () => {
-            await fetchProjects()
+            try {
+                await fetchProjects()
+            } finally {
+                // the board (or the empty state) can show now; milestones load after
+                setPageLoading(false)
+            }
     
             const projects = useProjectStore.getState().projects
     
@@ -71,6 +77,61 @@ const Projects = () => {
                             </div>
                         </div>
 
+                        {/* loading state */}
+                        { pageLoading && (
+                            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 items-start" aria-busy="true" aria-label="Loading projects" >
+                                { [2, 1, 2, 1].map((cards, col) => (
+                                    <div key={col}>
+                                        <div className="flex items-center gap-2 mb-3">
+                                            <div className="h-2.5 w-2.5 animate-pulse rounded-full bg-neutral-200 dark:bg-white/10" />
+                                            <div className="h-3.5 w-20 animate-pulse rounded bg-neutral-200 dark:bg-white/10" />
+                                            <div className="h-3 w-4 animate-pulse rounded bg-neutral-200 dark:bg-white/10" />
+                                        </div>
+
+                                        <div className="space-y-3">
+                                            { [...Array(cards)].map((_, i) => (
+                                                <div key={i} className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900 shadow-sm p-5">
+                                                    <div className="h-4 w-3/4 animate-pulse rounded bg-neutral-200 dark:bg-white/10" />
+                                                    <div className="mt-2 h-3 w-1/2 animate-pulse rounded bg-neutral-200 dark:bg-white/10" />
+                                                    <div className="mt-4 h-1.5 w-full animate-pulse rounded-full bg-neutral-200 dark:bg-white/10" />
+                                                    <div className="mt-3 flex items-center justify-between">
+                                                        <div className="h-3 w-24 animate-pulse rounded bg-neutral-200 dark:bg-white/10" />
+                                                        <div className="h-3 w-8 animate-pulse rounded bg-neutral-200 dark:bg-white/10" />
+                                                    </div>
+                                                </div>
+                                            )) }
+                                        </div>
+                                    </div>
+                                )) }
+                            </div>
+                        ) }
+
+                        {/* empty state: no projects at all */}
+                        { !pageLoading && projects.length === 0 && (
+                            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-neutral-300 bg-neutral-50/70 px-5 py-16 text-center dark:border-white/15 dark:bg-white/[0.02]">
+                                <span className="grid h-12 w-12 place-items-center rounded-xl bg-emerald-50 text-emerald-700 dark:bg-[#00ed64]/10 dark:text-[#00ed64]">
+                                    <FolderKanban className="size-6" />
+                                </span>
+
+                                <p className="mt-3 font-bold">No projects yet</p>
+
+                                <p className="mx-auto mt-1 max-w-xs text-sm text-neutral-500 dark:text-neutral-400">
+                                    Create your first project to track milestones and share files with a client.
+                                </p>
+
+                                <button
+                                    type="button"
+                                    onClick={() => setModal("new-proj")}
+                                    className="mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-500 dark:bg-[#00ed64] dark:text-[#001e2b]"
+                                >
+                                    <Plus className="size-4" />
+                                    New Project
+                                </button>
+                            </div>
+                        ) }
+
+                        {/* board */}
+                        { !pageLoading && projects.length > 0 && (
                         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 items-start" >
                             {/* draft */}
                             <div>
@@ -273,6 +334,7 @@ const Projects = () => {
                             </div>
 
                         </div>
+                        ) }
 
                     </main>
                 </div>

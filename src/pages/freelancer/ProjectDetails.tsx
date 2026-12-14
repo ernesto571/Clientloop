@@ -37,7 +37,7 @@ const ProjectDetails = () => {
 
     const navigate = useNavigate()
     const { id } = useParams()
-    const { fetchProjects, isLoading,deliverableLoading, projects, milestones, deliverables, updateProjectStatus, setMilestoneFormData, milestoneFormData , milestoneLoading, addMilestone, fetchMilestones, updateMilestoneStatus, deleteMilestone, fetchDeliverables, downloadDeliverable, deleteDeliverable } = useProjectStore()
+    const { fetchProjects,deliverableLoading, projects, milestones, deliverables, updateProjectStatus, setMilestoneFormData, milestoneFormData , milestoneLoading, addMilestone, fetchMilestones, updateMilestoneStatus, deleteMilestone, fetchDeliverables, downloadDeliverable, deleteDeliverable } = useProjectStore()
     const { comments, commentLoading, sendComment, fetchComments, subscribeToComments, unsubscribeFromComments } = useCommentStore()
     const session = useAuthStore.getState().session
     const userId = session?.user.id

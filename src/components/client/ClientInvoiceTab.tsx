@@ -1,9 +1,8 @@
-import { AlarmClock, ArrowLeft, ArrowUpRight, Ban, BellRing, CircleCheck, Clock, Send, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, CircleCheck, Clock } from "lucide-react";
 import { useAuthStore } from "../../store/AuthStore";
 import { useNavigate } from "react-router-dom";
 import { formatDate } from "../../lib/utils";
 import { useInvoiceStore } from "../../store/InvoiceStore";
-import toast from "react-hot-toast";
 import ClientInvoiceProgress from "./ClientInvoiceProgress";
 
 export interface ClientInvoice {
