@@ -5,6 +5,7 @@ import ClientTopbar from "../../components/client/ClientTopbar";
 import ClientSidebar from "../../components/client/CliientSidebar";
 import { formatDate } from "../../lib/utils";
 import ClientInvoiceTab from "../../components/client/ClientInvoiceTab";
+import { InvoicesEmpty, InvoicesLoading } from "../../components/InvoiceStates";
 
 type InvoiceStatus = "Sent" | "Overdue" | "Paid" | "Cancelled"
 
@@ -123,7 +124,13 @@ const ClientInvoices = () => {
                            
                         </div>
 
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-px rounded-xl overflow-hidden border border-neutral-200 dark:border-white/10 bg-neutral-200 dark:bg-white/10 shadow-sm mb-4" >
+                        { invoiceLoading && clientInvoices.length === 0 && <InvoicesLoading /> }
+
+                        { !invoiceLoading && clientInvoices.length === 0 && <InvoicesEmpty /> }
+
+                        { clientInvoices.length > 0 && (
+                            <div>
+                                <div className="grid grid-cols-2 lg:grid-cols-4 gap-px rounded-xl overflow-hidden border border-neutral-200 dark:border-white/10 bg-neutral-200 dark:bg-white/10 shadow-sm mb-4" >
                             {stats.map(({ label, value, sub, icon: Icon, iconClass, valueClass = "" }) => (
                                 <div key={label} className="bg-white dark:bg-neutral-900 p-4 sm:p-5 flex items-start gap-3 min-w-0">
                                 <span className={`hidden sm:grid h-9 w-9 shrink-0 rounded-lg place-items-center ${iconClass}`}>
@@ -138,59 +145,63 @@ const ClientInvoices = () => {
                                 </div>
                                 </div>
                             ))}
-                        </div>
+                                </div>
 
-                        <div className="flex gap-1.5 overflow-x-auto pb-1 sm:pb-0 mb-3" >
-                            { categories.map((c) => (
-                                <button key={c.label} onClick={() => { setActiveCategory(c.id); setSelectedId(null) }} className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-semibold  ${ activeCategory === c.label ? "bg-emerald-600 text-white dark:bg-[#00ed64] dark:text-[#001e2b]" : "border border-neutral-200 dark:border-white/10 text-neutral-500 dark:text-neutral-400" } `} >
-                                    { c.label }
-                                    <span className="opacity-70 pl-2">{c.length} </span>
-                                </button>
-                            )) }
-
-                        </div>
-                        
-                        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-4 items-start" >
-                            <div className={`min-w-0 ${isOpen ? "hidden lg:block" : ""}`} >
-                                <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900 shadow-sm !p-0 overflow-hidden" >
-                                    <div className="flex justify-between px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 border-b border-neutral-200 dark:border-white/10"><span>Invoice</span><span>Total · Issued</span></div>
-                                    
-                                    <div>
-                                        { filteredInvoices.map((i) => {
-                                            const {label, icon: Icon, className } = STATUS_STYLES[i.status as InvoiceStatus]
-                                            return (
-                                                <button onClick={() => { setSelectedId(i.id); window.scrollTo(0, 0) }} key={i.id} className={`w-full text-left flex items-center gap-3 px-4 py-3.5 border-b last:border-0 border-neutral-200 dark:border-white/10 transition dark:hover:bg-white/[0.03] ${selectedInvoice === i ? " bg-emerald-50 dark:bg-[#00ed64]/[0.06] shadow-[inset_3px_0_0_#059669] dark:shadow-[inset_3px_0_0_#00ed64]" : " hover:bg-neutral-50"}`} >
-                                                    <span className={`h-10 w-10 shrink-0 rounded-lg grid place-items-center ${className}`}>
-                                                        <Icon className="h-4 w-4" />
-                                                    </span>
-                                                    <div className="min-w-0 flex-1">
-                                                        <div className="flex items-center gap-2">
-                                                            <b className="text-sm">{i.invoice_number}</b>
-                                                            <span className={`rounded-md px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${STATUS_STYLES[i.status as InvoiceStatus].className}`}>
-                                                                {label}
-                                                            </span>
-                                                        </div>
-                                                        <p className="text-xs text-neutral-500 dark:text-neutral-400 truncate mt-0.5">{i.project.name} · {i.items.length} items</p>
-                                                    </div>
-
-                                                    <div className="text-right shrink-0"><p className="text-sm font-bold tabular-nums ">${i.total.toFixed(2)}</p><p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">{formatDate(i.created_at)} </p></div>
-                                                </button>
-                                            )
-                                            
-                                        }) }
-                                    </div>
+                                <div className="flex gap-1.5 overflow-x-auto pb-1 sm:pb-0 mb-3" >
+                                    { categories.map((c) => (
+                                        <button key={c.label} onClick={() => { setActiveCategory(c.id); setSelectedId(null) }} className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-semibold  ${ activeCategory === c.label ? "bg-emerald-600 text-white dark:bg-[#00ed64] dark:text-[#001e2b]" : "border border-neutral-200 dark:border-white/10 text-neutral-500 dark:text-neutral-400" } `} >
+                                            { c.label }
+                                            <span className="opacity-70 pl-2">{c.length} </span>
+                                        </button>
+                                    )) }
 
                                 </div>
+                                
+                                <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-4 items-start" >
+                                    <div className={`min-w-0 ${isOpen ? "hidden lg:block" : ""}`} >
+                                        <div className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900 shadow-sm !p-0 overflow-hidden" >
+                                            <div className="flex justify-between px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 border-b border-neutral-200 dark:border-white/10"><span>Invoice</span><span>Total · Issued</span></div>
+                                            
+                                            <div>
+                                                { filteredInvoices.map((i) => {
+                                                    const {label, icon: Icon, className } = STATUS_STYLES[i.status as InvoiceStatus]
+                                                    return (
+                                                        <button onClick={() => { setSelectedId(i.id); window.scrollTo(0, 0) }} key={i.id} className={`w-full text-left flex items-center gap-3 px-4 py-3.5 border-b last:border-0 border-neutral-200 dark:border-white/10 transition dark:hover:bg-white/[0.03] ${selectedInvoice === i ? " bg-emerald-50 dark:bg-[#00ed64]/[0.06] shadow-[inset_3px_0_0_#059669] dark:shadow-[inset_3px_0_0_#00ed64]" : " hover:bg-neutral-50"}`} >
+                                                            <span className={`h-10 w-10 shrink-0 rounded-lg grid place-items-center ${className}`}>
+                                                                <Icon className="h-4 w-4" />
+                                                            </span>
+                                                            <div className="min-w-0 flex-1">
+                                                                <div className="flex items-center gap-2">
+                                                                    <b className="text-sm">{i.invoice_number}</b>
+                                                                    <span className={`rounded-md px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${STATUS_STYLES[i.status as InvoiceStatus].className}`}>
+                                                                        {label}
+                                                                    </span>
+                                                                </div>
+                                                                <p className="text-xs text-neutral-500 dark:text-neutral-400 truncate mt-0.5">{i.project.name} · {i.items.length} items</p>
+                                                            </div>
+
+                                                            <div className="text-right shrink-0"><p className="text-sm font-bold tabular-nums ">${i.total.toFixed(2)}</p><p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">{formatDate(i.created_at)} </p></div>
+                                                        </button>
+                                                    )
+                                                    
+                                                }) }
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                    <div className={`min-w-0 lg:sticky lg:top-20 ${isOpen ? "" : "hidden lg:block"}`} >
+                                        {selectedInvoice && (
+                                            <ClientInvoiceTab 
+                                                invoice={selectedInvoice} 
+                                                onBack={() => setSelectedId(null)}
+                                            />
+                                        )}
+                                    </div>
+                                </div>
                             </div>
-                            <div className={`min-w-0 lg:sticky lg:top-20 ${isOpen ? "" : "hidden lg:block"}`} >
-                                {selectedInvoice && (
-                                    <ClientInvoiceTab 
-                                        invoice={selectedInvoice} 
-                                        onBack={() => setSelectedId(null)}
-                                    />
-                                )}
-                            </div>
-                        </div>
+                        ) }
+
+                        
                     </main>
                 </div>
             </div>

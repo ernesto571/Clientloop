@@ -14,7 +14,7 @@ const ClientProject = () => {
   const [ activeStatuses, setActiveStatuses ] = useState<string[]>([]);
   const { clientProjects, fetchClientProjects, isLoading } = useClientStore()
   const { milestones, deliverables, fetchMilestones, fetchDeliverables } = useProjectStore()
-  const { clientInvoices } = useInvoiceStore()
+  const { clientInvoices, fetchClientInvoices } = useInvoiceStore()
   const outstanding_invoices = clientInvoices.filter((i) => i.status === "Sent" || i.status === "Overdue")
   const list = clientInvoices ?? []
 
@@ -60,6 +60,7 @@ const ClientProject = () => {
       await Promise.all(
           clientProjects.map((p) => fetchDeliverables(p.id) )
       )
+      fetchClientInvoices()
     }
 
     loadProjects()

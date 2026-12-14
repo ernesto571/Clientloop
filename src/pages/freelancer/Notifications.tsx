@@ -119,7 +119,7 @@ const Notifications = () => {
             length: new_comments.length, 
         },
     ]
-
+ 
     const groups = groupNotifications(filteredNotifications)
 
     useEffect(() => {
