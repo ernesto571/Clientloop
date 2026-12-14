@@ -16,6 +16,7 @@ import Settings from "./pages/freelancer/Settings ";
 import ClientProject from "./pages/client/ClientProject";
 import ClientProjectDetails from "./pages/client/ClientProjectDetails";
 import ClientInvoices from "./pages/client/ClientInvoices";
+import ClientNotifications from "./pages/client/ClientNotifications";
 
 interface Props {
   children: React.ReactNode
@@ -124,6 +125,7 @@ function App() {
         <Route path="/client/projects" element={<ClientRoute><ClientProject /></ClientRoute>} />
         <Route path="/client/projects/:id" element={<ClientRoute><ClientProjectDetails /></ClientRoute>} />
         <Route path="/client/invoices" element={<ClientRoute><ClientInvoices /></ClientRoute>} />
+        <Route path="/client/notifications" element={<ClientRoute><ClientNotifications /></ClientRoute>} />
 
         <Route path="*" element={<Navigate to="/" replace />} />
 

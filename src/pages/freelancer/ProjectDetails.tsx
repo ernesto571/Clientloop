@@ -288,7 +288,7 @@ const ProjectDetails = () => {
                                                             
                                                         </div>
                                                         <div className="flex flex-col gap-2 items-end" >
-                                                        <span className={`rounded-md px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${ d.status === "Pending" ? "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300" : d.status === "Approved" ? " bg-neutral-100 dark:bg-white/5 text-neutral-500 dark:text-neutral-400" : "bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300" }`}>{d.status} </span>
+                                                        <span className={`rounded-md px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${ d.status === "Pending" ? "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300" : d.status === "Approved" ? " bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300" : "bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300" }`}>{d.status} </span>
 
                                                         <button disabled={deliverableLoading} onClick={() => deleteDeliverable(d.id, d.file_path, project!.id) } type="button" className="h-8 w-8 shrink-0 grid place-items-center rounded-lg text-neutral-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 disabled:opacity-50 transition" title="Delete milestone" aria-label="Delete milestone First set" ><Trash2 className="w-4 h-4" /> </button>
                                                         </div>

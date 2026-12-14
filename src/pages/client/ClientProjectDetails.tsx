@@ -168,7 +168,7 @@ const ClientProjectDetails = () => {
                                         </div>
                                         <div className="gap-3" >
                                             { deliverables.map((d) => (
-                                                <div className="space-y-3"  key={d.id}>
+                                                <div className="space-y-3 border-b last:border-0 border-neutral-200 dark:border-white/10"  key={d.id}>
                                                     <div className={`${d.status === "Pending"? "rounded-xl border border-amber-200 dark:border-amber-500/25 bg-amber-50/60 dark:bg-amber-500/[0.06] p-4" : "py-3.5 border-b last:border-0 border-neutral-200 dark:border-white/10"}`} >
                                                         <div className="flex items-start gap-3" >
                                                             <span className={`h-7 w-7 shrink-0 rounded-lg grid place-items-center ${d.status === "Pending" ? "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300" : " bg-neutral-100 dark:bg-white/5 text-neutral-500 dark:text-neutral-400" } `} >
@@ -178,14 +178,14 @@ const ClientProjectDetails = () => {
                                                                 <div className="flex flex-wrap items-center gap-2" >
                                                                     <p className="font-semibold text-sm">{d.title} </p>
                                                                         
-                                                                    <span className={`rounded-md px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${d.status === "Pending" ? "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300" : d.status === "Approved" ? " bg-neutral-100 dark:bg-white/5 text-neutral-500 dark:text-neutral-400" : "bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300"} `} >{d.status} </span>
+                                                                    <span className={`rounded-md px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${d.status === "Pending" ? "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300" : d.status === "Approved" ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300" : "bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300"} `} >{d.status} </span>
                                                                 </div>
                                                                 <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-0.5 truncate">{d.description} </p>
-                                                                { d.status !== "Pending" && (
+                                                                { d.status == "Changes Requested" && (
                                                                     <p className="mt-2 text-xs text-neutral-500 dark:text-neutral-400"><span className="font-semibold text-neutral-900 dark:text-neutral-100">Your feedback: </span>{d.client_feedback} </p>
                                                                 ) }
                                                             </div>
-                                                            <button onClick={() => downloadDeliverable(d.file_path, d.file_name)} className="h-9 w-9 shrink-0 grid place-items-center rounded-lg text-neutral-500 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-white/10"><Download className="w-4 h-4" /> </button>
+                                                            <button title="Download" aria-label="Download file" onClick={() => downloadDeliverable(d.file_path, d.file_name)} className="h-9 w-9 shrink-0 grid place-items-center rounded-lg text-neutral-500 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-white/10"><Download className="w-4 h-4" /> </button>
                                                             
                                                         </div>
                                                         

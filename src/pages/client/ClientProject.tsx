@@ -4,7 +4,8 @@ import ClientSidebar from "../../components/client/CliientSidebar"
 import { useClientStore } from "../../store/ClientStore"
 import { useProjectStore } from "../../store/ProjectStore";
 import { useNavigate } from "react-router-dom";
-import { CircleCheck, FileCheck2, Flag } from "lucide-react";
+import { CircleCheck, FileCheck2, Flag, ListTodo } from "lucide-react";
+import { useInvoiceStore } from "../../store/InvoiceStore";
 
 const ClientProject = () => {
 
@@ -13,6 +14,12 @@ const ClientProject = () => {
   const [ activeStatuses, setActiveStatuses ] = useState<string[]>([]);
   const { clientProjects, fetchClientProjects, isLoading } = useClientStore()
   const { milestones, deliverables, fetchMilestones, fetchDeliverables } = useProjectStore()
+  const { clientInvoices } = useInvoiceStore()
+  const outstanding_invoices = clientInvoices.filter((i) => i.status === "Sent" || i.status === "Overdue")
+  const list = clientInvoices ?? []
+
+  const sum = (items: typeof list) => items.reduce((n, i) => n + i.total, 0)
+  const outstanding = sum(outstanding_invoices)
 
   const ACTIVE_STATUSES = ["Draft", "In Progress", "In Review"]
 
@@ -74,7 +81,7 @@ const ClientProject = () => {
 
                     <div className="grid lg:grid-cols-12 gap-4 items-start" >
                       <div className="lg:col-span-8 min-w-0" >
-                        { isLoading && (
+                        { (isLoading && clientProjects.length === 0) && (
                           <div className="grid sm:grid-cols-2 gap-4 items-start" aria-busy="true" aria-label="Loading projects" >
                             { [1, 2, 3, 4].map((n) => (
                               <div key={n} className="rounded-xl border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900 shadow-sm p-5 animate-pulse">
@@ -107,7 +114,7 @@ const ClientProject = () => {
                           </div>
                           
                           
-                          { !isLoading && clientProjects.length > 0 && (
+                          { clientProjects.length > 0 && (
                             <div className="grid sm:grid-cols-2 gap-4 items-start" >
                               {
                                 filteredProjects.map((p) => {
@@ -154,25 +161,27 @@ const ClientProject = () => {
                                       
                                       { milestones.length > 0 && (
                                         <div className="mt-3 pt-3 border-t border-neutral-200 dark:border-white/10 space-y-1.5 text-xs" >
-                                          { milestones?.length > 0 && ( nextMilestone ? (
+                                          {  nextMilestone && (
                                             <p className="flex items-center gap-1.5 text-neutral-500 dark:text-neutral-400">
                                               <Flag className="h-3.5 w-3.5 shrink-0" />
                                               Next: <span className="font-semibold text-neutral-900 dark:text-neutral-100 truncate">{nextMilestone.title}</span>
                                             </p>
-                                          ) : (
-                                            <p className="flex items-center gap-1.5 text-emerald-700 dark:text-[#00ed64] font-semibold">
-                                              <CircleCheck className="h-3.5 w-3.5" />
-                                              All milestones done
-                                            </p>
-                                          ) ) }
+                                          )  }
 
                                           { completedMilestones === milestones.length && (
-                                            <div className="mt-3 pt-3 border-t border-neutral-200 dark:border-white/10 space-y-1.5 text-xs"><p className="flex items-center gap-1.5 text-emerald-700 dark:text-[#00ed64] font-semibold"><CircleCheck className="w-3.5 h-3.5" /> All milestones done</p>
+                                            <div className=" pt-2 space-y-1.5 text-xs"><p className="flex items-center gap-1.5 text-emerald-700 dark:text-[#00ed64] font-semibold"><CircleCheck className="w-3.5 h-3.5" /> All milestones done</p>
 
                                             </div>
                                           ) }
                                         </div>
                                       ) }
+
+                                      { milestones.length == 0 && (
+                                        <p className="flex items-center gap-1.5 font-semibold text-neutral-500 dark:text-neutral-400">
+                                            <ListTodo className="h-3.5 w-3.5" />
+                                            No milestones yet
+                                        </p>
+                                      )} 
                                       
                                     </div>
                                   )
@@ -196,8 +205,8 @@ const ClientProject = () => {
                           </div>
                           <div className="p-4 min-w-0">
                             <p className="text-sm text-neutral-500 dark:text-neutral-400">Amount Due</p>
-                            <p className="text-xl font-extrabold tabular-nums truncate">$1,650.00</p>
-                            <p className="text-xs text-neutral-500 dark:text-neutral-400">2 unpaid</p>
+                            <p className="text-xl font-extrabold tabular-nums truncate">${outstanding.toFixed(2)}</p>
+                            <p className="text-xs text-neutral-500 dark:text-neutral-400">{outstanding_invoices.length} unpaid</p>
                           </div>
                           
                         </div>  
