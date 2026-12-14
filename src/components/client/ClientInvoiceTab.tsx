@@ -10,7 +10,7 @@ export interface ClientInvoice {
     freelancer_id: string;
     invoice_number: string;
     status: string;
-    total: number;
+    total: number;  
     created_at: string;
     items: {
         id: string;
