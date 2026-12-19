@@ -139,7 +139,7 @@ export default function Overview () {
                                 </div>
 
                                 { active_projects.map((p) => (
-                                    <button key={p.id} className="w-full text-left py-3 border-b last:border-0 border-neutral-200 dark:border-white/10" >
+                                    <button onClick={() => navigate(`/projects/${p.id}`)} key={p.id} className="w-full text-left py-3 border-b last:border-0 border-neutral-200 dark:border-white/10" >
                                         <div className="flex justify-between gap-2">
                                             <b className="text-sm"> {p.name} </b>
                                             <span className={`rounded-md px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${ p.status === "Draft" ? "bg-neutral-100 text-neutral-700 dark:bg-white/10 dark:text-neutral-300" : ( p.status === "In Review" ? "bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300" : "bg-sky-100 text-sky-800 dark:bg-sky-500/15 dark:text-sky-300" ) } `}> {p.status}</span>
