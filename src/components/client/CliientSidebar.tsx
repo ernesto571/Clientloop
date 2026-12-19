@@ -13,7 +13,7 @@ const sideLinks = [
 export default function ClientSidebar () {
     const session = useAuthStore().session
     const name = session?.user.user_metadata.full_name
-    const ini = name![0]?.charAt(0).toUpperCase() ?? "";
+    const ini = name[0]?.charAt(0).toUpperCase() ?? "";
     const navigate = useNavigate()
     const handleLogout = async () => {
         const { error } = await supabase.auth.signOut();
