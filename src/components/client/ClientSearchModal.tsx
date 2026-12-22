@@ -215,7 +215,7 @@ const ClientSearchModal = ({ onClose }: ModalProps) => {
                                     {results.projects.map((p) => (
                                         <button
                                             key={p.id}
-                                            onClick={() => openResult(`/projects/${p.id}`)}
+                                            onClick={() => openResult(`/client/projects/${p.id}`)}
                                             className="w-full text-left flex items-center gap-3 p-2.5 rounded-lg hover:bg-neutral-50 dark:hover:bg-white/5 transition"
                                         >
                                             <span className="h-8 w-8 shrink-0 rounded-lg grid place-items-center bg-teal-100 text-teal-700 dark:bg-teal-500/15 dark:text-teal-300">
@@ -257,7 +257,7 @@ const ClientSearchModal = ({ onClose }: ModalProps) => {
                                         return (
                                             <button
                                                 key={i.id}
-                                                onClick={() => openResult("/invoices")}
+                                                onClick={() => openResult("/client/invoices")}
                                                 className="w-full text-left flex items-center gap-3 p-2.5 rounded-lg hover:bg-neutral-50 dark:hover:bg-white/5 transition"
                                             >
                                                 <span className={`h-8 w-8 shrink-0 rounded-lg grid place-items-center ${status.className}`}>
