@@ -2,12 +2,21 @@ import { Bell, Menu, Moon, Search, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAuthStore } from "../../store/AuthStore";
 import ClientMenuSidebar from "./ClientMenuSidebar";
+import { useNotificationStore } from "../../store/NotificationsStore";
+import { useNavigate } from "react-router-dom";
+import ClientSearchModal from "./ClientSearchModal";
 
 interface props {
     label: string
 }
-
+let fetchedForUser: string | null = null
 export default function ClientTopbar ({label} : props) {
+
+    const navigate = useNavigate()
+    const [ modal, setModal] = useState("")
+    const userId = useAuthStore((s) => s.session?.user.id)
+
+    const { notifications, fetchNotifications } = useNotificationStore()
 
     const session = useAuthStore().session
     const name = session?.user.user_metadata.business_name ?? session?.user.user_metadata.full_name
@@ -21,7 +30,13 @@ export default function ClientTopbar ({label} : props) {
     }, [dark])
 
     const handleToggle = () => setDark(d => !d)
+    const unread = notifications.filter((n) => !n.is_read).length
 
+    useEffect(() => {
+        if (!userId || fetchedForUser === userId) return
+        fetchedForUser = userId
+        fetchNotifications()
+    }, [userId])
     return (
         <main>
             <header className="fixed top-0 inset-x-0 md:left-[232px] z-30 flex items-center justify-between gap-3 px-4 h-16 bg-neutral-50 dark:bg-neutral-950 border-b border-neutral-200 dark:border-white/10" >
@@ -31,11 +46,15 @@ export default function ClientTopbar ({label} : props) {
                 </div>
 
                 <div className="flex items-center gap-1.5" >
-                    <button className="hidden md:flex items-center gap-2 w-40 lg:w-56 rounded-lg border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900 px-3 py-2 text-sm text-neutral-500 dark:text-neutral-400"><Search className="h-4 w-4" /> Search…<kbd className="ml-auto text-xs">⌘K</kbd></button>
+                    <button onClick={ () => setModal("search")} className="hidden md:flex items-center gap-2 w-40 lg:w-56 rounded-lg border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900 px-3 py-2 text-sm text-neutral-500 dark:text-neutral-400"><Search className="h-4 w-4" /> Search…<kbd className="ml-auto text-xs">⌘K</kbd></button>
 
-                    <button className="md:hidden h-9 w-9 grid place-items-center rounded-lg hover:bg-neutral-200/60 dark:hover:bg-white/10" aria-label="Search"><Search className="w-4 h-4" /> </button>
+                    <button onClick={ () => setModal("search")} className="md:hidden h-9 w-9 grid place-items-center rounded-lg hover:bg-neutral-200/60 dark:hover:bg-white/10" aria-label="Search"><Search className="w-4 h-4" /> </button>
 
-                    <button className="relative h-9 w-9 grid place-items-center rounded-lg hover:bg-neutral-200/60 dark:hover:bg-white/10" aria-label="Notifications" > <Bell className="w-4 h-4" /> </button>
+                    <button onClick={() => navigate("/client/notifications")}  className="relative h-9 w-9 grid place-items-center rounded-lg hover:bg-neutral-200/60 dark:hover:bg-white/10" aria-label="Notifications" > 
+                        <Bell className="w-4 h-4" /> 
+                        { unread > 0 && (<span className="absolute top-1.5 right-1.5 h-2.5 w-2.5 rounded-full bg-emerald-600 dark:bg-[#00ed64] ring-2 ring-neutral-50 dark:ring-neutral-950"></span>) }
+                        
+                    </button>
 
                     <button onClick={handleToggle} aria-label="Toggle Theme" className="h-9 w-9 grid place-items-center rounded-lg hover:bg-neutral-200/60 dark:hover:bg-white/10 ">
                         <Moon className="h-4 w-4 dark:hidden" />
@@ -51,6 +70,11 @@ export default function ClientTopbar ({label} : props) {
             <div className="h-16"></div>
             <ClientMenuSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
+            { modal === "search" && (
+                <ClientSearchModal 
+                    onClose={() => setModal("")}
+                />
+            ) }
         </main>
         
     )

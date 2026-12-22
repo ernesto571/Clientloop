@@ -140,20 +140,20 @@ const Invoices = () => {
                         { invoices.length > 0 && (
                             <div>
                                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-px rounded-xl overflow-hidden border border-neutral-200 dark:border-white/10 bg-neutral-200 dark:bg-white/10 shadow-sm mb-4" >
-                            {stats.map(({ label, value, sub, icon: Icon, iconClass, valueClass = "" }) => (
-                                <div key={label} className="bg-white dark:bg-neutral-900 p-4 sm:p-5 flex items-start gap-3 min-w-0">
-                                <span className={`hidden sm:grid h-9 w-9 shrink-0 rounded-lg place-items-center ${iconClass}`}>
-                                    <Icon className="w-4 h-4" />
-                                </span>
-                                <div className="min-w-0">
-                                    <p className="text-sm text-neutral-500 dark:text-neutral-400">{label}</p>
-                                    <p className={`text-lg sm:text-2xl font-extrabold leading-tight tabular-nums truncate ${valueClass}`}>
-                                    {value}
-                                    </p>
-                                    <p className="text-xs text-neutral-500 dark:text-neutral-400">{sub}</p>
-                                </div>
-                                </div>
-                            ))}
+                                    {stats.map(({ label, value, sub, icon: Icon, iconClass, valueClass = "" }) => (
+                                        <div key={label} className="bg-white dark:bg-neutral-900 p-4 sm:p-5 flex items-start gap-3 min-w-0">
+                                        <span className={`hidden sm:grid h-9 w-9 shrink-0 rounded-lg place-items-center ${iconClass}`}>
+                                            <Icon className="w-4 h-4" />
+                                        </span>
+                                        <div className="min-w-0">
+                                            <p className="text-sm text-neutral-500 dark:text-neutral-400">{label}</p>
+                                            <p className={`text-lg sm:text-2xl font-extrabold leading-tight tabular-nums truncate ${valueClass}`}>
+                                            {value}
+                                            </p>
+                                            <p className="text-xs text-neutral-500 dark:text-neutral-400">{sub}</p>
+                                        </div>
+                                        </div>
+                                    ))}
                                 </div>
 
                                 <div className="flex gap-1.5 overflow-x-auto pb-1 sm:pb-0 mb-3" >

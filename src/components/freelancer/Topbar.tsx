@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useNotificationStore } from "../../store/NotificationsStore";
 import { useAuthStore } from "../../store/AuthStore";
 import MenuSidebar from "./MenuSidebar";
+import SearchModal from "./SearchModal";
 
 interface props {
     label: string
@@ -12,6 +13,7 @@ let fetchedForUser: string | null = null
 export default function Topbar ({label} : props) {
     
     const navigate = useNavigate()
+    const [ modal, setModal] = useState("")
     const [sidebarOpen, setSidebarOpen] = useState(false);
 
     const userId = useAuthStore((s) => s.session?.user.id)
@@ -21,7 +23,7 @@ export default function Topbar ({label} : props) {
     const ini = name[0]?.charAt(0).toUpperCase() ?? "";
 
     const [dark, setDark] = useState(() => localStorage.theme ? localStorage.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches)
-
+ 
     useEffect(() => {
         document.documentElement.classList.toggle("dark", dark)
         localStorage.theme = dark ? "dark" : "light"
@@ -46,9 +48,9 @@ export default function Topbar ({label} : props) {
                 </div>
 
                 <div className="flex items-center gap-1.5" >
-                    <button className="hidden md:flex items-center gap-2 w-40 lg:w-56 rounded-lg border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900 px-3 py-2 text-sm text-neutral-500 dark:text-neutral-400"><Search className="h-4 w-4" /> Search…<kbd className="ml-auto text-xs">⌘K</kbd></button>
+                    <button  onClick={ () => setModal("search")} className="hidden md:flex items-center gap-2 w-40 lg:w-56 rounded-lg border border-neutral-200 dark:border-white/10 bg-white dark:bg-neutral-900 px-3 py-2 text-sm text-neutral-500 dark:text-neutral-400"><Search className="h-4 w-4" /> Search…<kbd className="ml-auto text-xs">⌘K</kbd></button>
 
-                    <button className="md:hidden h-9 w-9 grid place-items-center rounded-lg hover:bg-neutral-200/60 dark:hover:bg-white/10" aria-label="Search"><Search className="w-4 h-4" /> </button>
+                    <button onClick={ () => setModal("search")} className="md:hidden h-9 w-9 grid place-items-center rounded-lg hover:bg-neutral-200/60 dark:hover:bg-white/10" aria-label="Search"><Search className="w-4 h-4" /> </button>
 
                     <button onClick={() => navigate("/notifications")}  className="relative h-9 w-9 grid place-items-center rounded-lg hover:bg-neutral-200/60 dark:hover:bg-white/10" aria-label="Notifications" > 
                         <Bell className="w-4 h-4" /> 
@@ -70,6 +72,11 @@ export default function Topbar ({label} : props) {
             <div className="h-16"></div>
             <MenuSidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
+            { modal === "search" && (
+                <SearchModal 
+                    onClose={() => setModal("")}
+                />
+            ) }
         </main>
         
     )
