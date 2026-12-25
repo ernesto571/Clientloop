@@ -18,9 +18,9 @@ export default function ClientTopbar ({label} : props) {
 
     const { notifications, fetchNotifications } = useNotificationStore()
 
-    const session = useAuthStore().session
-    const name = session?.user.user_metadata.business_name ?? session?.user.user_metadata.full_name
-    const ini = name![0]?.charAt(0).toUpperCase() ?? "";
+    const session = useAuthStore((s) => s.session)
+    const name = session?.user.user_metadata?.full_name?.trim() || "User"
+    const ini = name.charAt(0).toUpperCase()
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [dark, setDark] = useState(() => localStorage.theme ? localStorage.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches)
 

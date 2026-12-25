@@ -22,7 +22,7 @@ const sideLinks = [
 const MenuSidebar = ({isOpen, onClose }: SidebarProps) => {
 
     const session = useAuthStore((s) => s.session)
-    const name = session?.user.user_metadata?.full_name?.trim() || "User"
+    const name = session?.user.user_metadata?.business_name?.trim() || session?.user.user_metadata?.full_name?.trim() || "User"
     const ini = name.charAt(0).toUpperCase()
     const navigate = useNavigate()
     const handleLogout = async () => {
